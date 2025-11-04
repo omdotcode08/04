@@ -1,0 +1,12 @@
+wireshark
+filters:
+tcp.port == 80 || udp.port == 80    [PORT FILTER]
+ip.addr == 192.168.0.1              [IP filter]
+tcp http dns icmp                   [Protocol filter]
+frame contains "GET"
+frame contains "password"           [String filter]
+
+
+
+
+

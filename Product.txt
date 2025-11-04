@@ -1,0 +1,62 @@
+import java.util.*;
+
+public class ProductCipher {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter plaintext: ");
+        String plaintext = sc.nextLine().toUpperCase().replaceAll("[^A-Z]", "");
+
+        System.out.print("Enter shift key (number for Caesar cipher): ");
+        int shift = sc.nextInt();
+        sc.nextLine(); // consume newline
+
+        System.out.print("Enter transposition key (word): ");
+        String transKey = sc.nextLine().toUpperCase().replaceAll("[^A-Z]", "");
+
+        // Step 1: Caesar Cipher Encryption
+        String caesarText = caesarEncrypt(plaintext, shift);
+
+        // Step 2: Columnar Transposition
+        String ciphertext = columnarEncrypt(caesarText, transKey);
+
+        System.out.println("\nEncrypted Text (Product Cipher): " + ciphertext);
+        sc.close();
+    }
+
+    private static String caesarEncrypt(String text, int shift) {
+        StringBuilder result = new StringBuilder();
+        for (char c : text.toCharArray()) {
+            char encrypted = (char) ((c - 'A' + shift) % 26 + 'A');
+            result.append(encrypted);
+        }
+        return result.toString();
+    }
+
+    private static String columnarEncrypt(String text, String key) {
+        int cols = key.length();
+        int rows = (int) Math.ceil((double) text.length() / cols);
+        char[][] matrix = new char[rows][cols];
+
+        // Fill matrix row-wise
+        int index = 0;
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                matrix[i][j] = (index < text.length()) ? text.charAt(index++) : 'X';
+
+        // Sort key alphabetically and read columns
+        Character[] keyArr = new Character[cols];
+        for (int i = 0; i < cols; i++) keyArr[i] = key.charAt(i);
+        Character[] sortedKey = keyArr.clone();
+        Arrays.sort(sortedKey);
+
+        StringBuilder cipher = new StringBuilder();
+        for (char ch : sortedKey) {
+            int col = key.indexOf(ch);
+            for (int row = 0; row < rows; row++)
+                cipher.append(matrix[row][col]);
+        }
+
+        return cipher.toString();
+    }
+}

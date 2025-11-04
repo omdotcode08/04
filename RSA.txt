@@ -1,0 +1,59 @@
+import java.math.BigInteger;
+import java.util.*;
+
+public class RSAAlgorithm {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        // Step 1: Input two prime numbers
+        System.out.print("Enter first prime number (p): ");
+        int p = sc.nextInt();
+        System.out.print("Enter second prime number (q): ");
+        int q = sc.nextInt();
+        sc.nextLine();
+
+        // Step 2: Compute n and phi
+        int n = p * q;
+        int phi = (p - 1) * (q - 1);
+
+        // Step 3: Choose e (public key)
+        int e = 2;
+        while (e < phi) {
+            if (gcd(e, phi) == 1) break;
+            e++;
+        }
+
+        // Step 4: Compute d (private key)
+        int d = modInverse(e, phi);
+
+        System.out.println("\nPublic Key: (" + e + ", " + n + ")");
+        System.out.println("Private Key: (" + d + ", " + n + ")");
+
+        // Step 5: Encrypt message
+        System.out.print("\nEnter message (number): ");
+        int msg = sc.nextInt();
+
+        BigInteger M = BigInteger.valueOf(msg);
+        BigInteger C = M.pow(e).mod(BigInteger.valueOf(n));
+
+        // Step 6: Decrypt message
+        BigInteger P = C.pow(d).mod(BigInteger.valueOf(n));
+
+        System.out.println("Encrypted Message: " + C);
+        System.out.println("Decrypted Message: " + P);
+
+        sc.close();
+    }
+
+    private static int gcd(int a, int b) {
+        return b == 0 ? a : gcd(b, a % b);
+    }
+
+    private static int modInverse(int e, int phi) {
+        for (int d = 1; d < phi; d++) {
+            if ((e * d) % phi == 1)
+                return d;
+        }
+        return 1;
+    }
+}
